@@ -153,3 +153,20 @@ ESLint v10 仅支持以下 Node.js 范围：
    - 优先保证现有 React 规则语义：等待 `eslint-plugin-react` 发布 v10 兼容版本；在此期间 React 入口不宣称支持 v10。
 4. 正式迁移前先开 PoC 分支，用全部现有测试入口在 ESLint 10 下跑通，并对比 React 规则输出差异。
 5. 不通过 `peerDependencyRules` 或 git 依赖绕过兼容性检查；这会把不确定性留给使用方。
+
+## 下游项目抽查（2026-12-06）
+
+抽查 13 个使用 `eslint-config-cmyr` 的下游仓库，均未直接依赖 `eslint-plugin-import`，因此从依赖中移除它不会破坏下游的 `package.json`。其中 3 个仓库存在 `import/*` 规则名引用，需要在升级时处理：
+
+| 仓库 | 位置 | 现状 | 升级后影响 | 处理 |
+| --- | --- | --- | --- | --- |
+| `rss-impact-server` | `src/main.ts:1` | `eslint-disable-next-line import/order` | 报错 `Definition for rule 'import/order' was not found`，`--fix` 不会删除注释 | 改为 `import-x/order` 或删除注释 |
+| `momei` | `server/utils/ai/index.test.ts:88` | `eslint-disable-next-line import/order` | 同上 | 改为 `import-x/order` 或删除注释 |
+| `rss-to-memos-sync` | `eslint.config.js` | `'import/order': 0` | 旧规则被忽略，`import-x/order` 仍启用（warn），`--fix` 会重排导入 | 如需继续禁用，改为 `'import-x/order': 0` |
+
+其他抽查结论：
+
+1. `caomei-ui` 与 `hono-template` 已使用 ESLint 10；`caomei-ui` 记录过 `import/order` 在 ESLint 10 下崩溃（`sourceCode.getTokenOrCommentBefore is not a function`），替换为 `import-x` 后可消除该风险。
+2. `cmyr-template-cli` 生成的模板只引用 `eslint-config-cmyr`，不写 `import/*` 覆盖，新增项目无影响。
+3. `uni-vite2-template` 仍锁定 `eslint-config-cmyr@2.0.1`，升级到新版本前不受影响。
+4. 规则名前缀变更的主要影响面是 `eslint-disable` 注释和自定义 `import/*` 覆盖；README 的升级说明需要明确这两类迁移。

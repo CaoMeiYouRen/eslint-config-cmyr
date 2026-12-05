@@ -107,6 +107,7 @@
     "@commitlint/cli": "^21.0.1",
     "@types/node": "^26.1.2",
     "commitlint-config-cmyr": "1.0.1",
+    "commitizen": "^5.0.2",
     "cross-env": "^10.0.0",
     "cz-conventional-changelog-cmyr": "2.0.1",
     "eslint": "^9.33.0",

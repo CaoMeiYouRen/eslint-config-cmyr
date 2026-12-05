@@ -1,5 +1,13 @@
 # eslint-config-cmyr
 
+## [2.3.2](https://github.com/CaoMeiYouRen/eslint-config-cmyr/compare/v2.3.1...v2.3.2) (2026-12-05)
+
+
+### 🐛 Bug 修复
+
+* **deps:** 修复依赖安全告警 ([e5f72ef](https://github.com/CaoMeiYouRen/eslint-config-cmyr/commit/e5f72ef))
+* **release:** 升级 semantic-release-cmyr-config 修复 changelog 生成失败 ([4ae1780](https://github.com/CaoMeiYouRen/eslint-config-cmyr/commit/4ae1780))
+
 ## [2.3.1](https://github.com/CaoMeiYouRen/eslint-config-cmyr/compare/v2.3.0...v2.3.1) (2026-06-21)
 
 

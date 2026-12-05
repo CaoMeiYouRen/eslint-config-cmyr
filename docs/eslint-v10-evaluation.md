@@ -146,6 +146,8 @@ ESLint v10 仅支持以下 Node.js 范围：
 
 ### 复核后的建议
 
+> 2026-12-06 已决定先在 2.x 线完成 `import-x` 替换，React 与 ESLint 9 保持不变；见文末《实施决策》。
+
 1. 将 ESLint v10 支持放到下一个 major（v3）处理，不直接升级主线；v2 继续服务 ESLint 9。
 2. v3 中把 `eslint-plugin-import` 替换为 `eslint-plugin-import-x`，并补充 `eslint-import-resolver-typescript`。
 3. React 入口有两种选择：
@@ -170,3 +172,10 @@ ESLint v10 仅支持以下 Node.js 范围：
 2. `cmyr-template-cli` 生成的模板只引用 `eslint-config-cmyr`，不写 `import/*` 覆盖，新增项目无影响。
 3. `uni-vite2-template` 仍锁定 `eslint-config-cmyr@2.0.1`，升级到新版本前不受影响。
 4. 规则名前缀变更的主要影响面是 `eslint-disable` 注释和自定义 `import/*` 覆盖；README 的升级说明需要明确这两类迁移。
+
+## 实施决策（2026-12-06）
+
+1. 在 2.x 线先将 `eslint-plugin-import` 替换为 `eslint-plugin-import-x`，ESLint 保持 v9，React 入口保持 `eslint-plugin-react`。
+2. 本次变更按 `feat` 发布 minor。
+3. ESLint v10 大版本后续只处理 `eslint`、`@eslint/js`、Node engines 与 React 方案。
+4. 下游迁移点见上一节；使用方需要同步检查 `import/*` 规则覆盖与 `eslint-disable` 注释。

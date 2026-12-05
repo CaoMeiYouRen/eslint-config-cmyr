@@ -40,6 +40,15 @@ npm install typescript eslint --save-dev
 npm install eslint-config-cmyr --save-dev
 ```
 
+### 从 2.x 升级
+
+自 2.4.0 起，本配置内部的 import 插件由 `eslint-plugin-import` 替换为 `eslint-plugin-import-x`。
+
+1. 如果项目只是为本配置安装过 `eslint-plugin-import`，且没有其他配置使用 `import/*` 规则，可以从 `devDependencies` 中移除。
+2. 自定义规则覆盖需要改用 `import-x/*`，例如 `import-x/order`。
+3. `eslint-disable` 注释中的 `import/*` 也需要同步改为 `import-x/*`，否则会报 `Definition for rule ... was not found`。
+4. 不需要手动安装 `eslint-plugin-import-x`，它是本包的运行时依赖。
+
 ## 配置
 
 ### ESLint v9+ （推荐）

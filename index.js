@@ -2,8 +2,11 @@ import stylistic from '@stylistic/eslint-plugin'
 import js from '@eslint/js'
 import { defineConfig } from 'eslint/config'
 import tseslint from 'typescript-eslint'
-import importPlugin from 'eslint-plugin-import'
+import { createNodeResolver, importX } from 'eslint-plugin-import-x'
 import { __ERROR__, __PROD_ERROR__, __PROD_WARN__, __WARN__, languageOptions, commonIgnores } from './utils.js'
+
+const importXTsExtensions = ['.ts', '.cts', '.mts', '.tsx']
+const importXExtensions = [...importXTsExtensions, '.js', '.jsx', '.mjs', '.cjs']
 
 export default defineConfig([
     {
@@ -107,16 +110,25 @@ export default defineConfig([
     {
         files: ['**/*.{js,jsx,mjs,cjs,ts,tsx,mts,cts}'],
         extends: [
-            importPlugin.flatConfigs.recommended,
-            importPlugin.flatConfigs.typescript,
+            importX.flatConfigs.recommended,
         ],
+        settings: {
+            'import-x/extensions': importXExtensions,
+            'import-x/external-module-folders': ['node_modules', 'node_modules/@types'],
+            'import-x/parsers': {
+                '@typescript-eslint/parser': importXTsExtensions,
+            },
+            'import-x/resolver-next': [
+                createNodeResolver({ extensions: importXExtensions }),
+            ],
+        },
         rules: {
-            'import/no-unresolved': 0,
-            'import/order': 1,
-            'import/default': 0,
-            'import/namespace': 0,
-            'import/no-named-as-default': 0,
-            'import/no-named-as-default-member': 0,
+            'import-x/no-unresolved': 0,
+            'import-x/order': 1,
+            'import-x/default': 0,
+            'import-x/namespace': 0,
+            'import-x/no-named-as-default': 0,
+            'import-x/no-named-as-default-member': 0,
         },
     },
     // tseslint 规则

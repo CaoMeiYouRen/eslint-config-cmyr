@@ -1,5 +1,12 @@
 # eslint-config-cmyr
 
+# [2.4.0](https://github.com/CaoMeiYouRen/eslint-config-cmyr/compare/v2.3.2...v2.4.0) (2026-12-05)
+
+
+### ✨ 新功能
+
+* **eslint:** 使用 eslint-plugin-import-x 替换 eslint-plugin-import ([0e5234d](https://github.com/CaoMeiYouRen/eslint-config-cmyr/commit/0e5234d))
+
 ## [2.3.2](https://github.com/CaoMeiYouRen/eslint-config-cmyr/compare/v2.3.1...v2.3.2) (2026-12-05)
 
 

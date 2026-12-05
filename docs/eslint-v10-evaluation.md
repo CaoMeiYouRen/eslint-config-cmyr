@@ -1,6 +1,6 @@
 # ESLint v10 升级评估
 
-更新时间：2026-11-22
+更新时间：2026-11-22（插件替代方案复核：2026-12-05）
 
 ## 结论
 
@@ -84,3 +84,72 @@ ESLint v10 仅支持以下 Node.js 范围：
 5. 明确处理 `eslint:recommended` 新增规则，避免使用方项目被动产生大量新报告。
 6. React 入口等待 `eslint-plugin-react` 发布支持 v10 的版本；在此之前不要把 React 入口标记为支持 v10。若必须提前支持，需要固定 `settings.react.version`，并明确标注为临时方案。
 7. `eslint-plugin-import` 等待支持 v10 的稳定版发布；或评估迁移到 `eslint-plugin-import-x`，但这是一次独立的破坏性变更。
+
+## 插件替代方案调研（2026-12-05 补充）
+
+### 现状复核
+
+| 依赖 | 当前锁定 | 最新版 | 最近发布 | ESLint v10 支持 |
+| --- | --- | --- | --- | --- |
+| `eslint-plugin-import` | 2.32.0 | 2.32.0 | 2025-06-20 | 否，master 已声明 `^10` 但尚未发版 |
+| `eslint-plugin-react` | 7.37.5 | 7.37.5 | 2025-04-03 | 否，v10 兼容 PR 仍未合并 |
+| `eslint-plugin-import-x` | - | 4.19.0 | 2026-12-04 | 是，peer 声明支持 ESLint 8.57/9/10 |
+| `@eslint-react/eslint-plugin` | - | 5.30.8 | 2026-12-02 | 是，peer 声明 `eslint: "*"` |
+| `eslint-plugin-import-lite` | - | 0.6.0 | 2026-03-19 | 是，但规则集很小 |
+
+补充事实：
+
+1. `eslint-plugin-import` 仓库 master 的 `peerDependencies.eslint` 已包含 `^10`，v10 兼容修复已合并，但最近一次正式发布仍是 2025-06-20 的 2.32.0；仓库仍有 `Cut new release` 的未关闭 issue。
+2. `eslint-plugin-react` 仓库仍有多个 v10 兼容 PR 未合并，其中 `fix: complete ESLint 10 compatibility` 在 2026-12-04 仍有更新，但没有正式发布。
+3. 两个旧插件在 ESLint 10 上不是“只差 peer 声明”，而是存在确定性运行时崩溃，见下节实测。
+4. `@stylistic/eslint-plugin@5.10.0` 已声明支持 ESLint v10，继续使用 v5 即可；v6 需要 `eslint-plugin-vue >= 10.13` 才不冲突，当前锁定 10.12.1 时维持 v5 的建议仍然成立。
+
+### 实测结果（2026-12-05）
+
+在独立临时工程中使用 `eslint@10.16.0` 验证：
+
+1. `eslint-plugin-import@2.32.0`：启用 `import/no-default-export` 时崩溃，报错 `Cannot use 'in' operator to search for 'sourceType' in undefined`。默认推荐规则下可能不触发，但不能视为兼容。
+2. `eslint-plugin-react@7.37.5`：启用 `react/forward-ref-uses-ref` 时崩溃，报错 `context.getSourceCode is not a function`；基础 `recommended` 规则可以运行，但 `settings.react.version: 'detect'` 仍可能触发 `getFilename` 崩溃。
+3. `eslint-plugin-import-x@4.19.0`：在 ESLint 10 下正常运行；使用 `flatConfigs.typescript` 时需要额外安装 `eslint-import-resolver-typescript`。
+4. `@eslint-react/eslint-plugin@5.30.8`：在 ESLint 10 下可正常运行 JSX/TSX，规则能够实际触发。
+
+### 替代方案评估
+
+#### eslint-plugin-import-x
+
+结论：是 `eslint-plugin-import` 最合适的替代品。
+
+1. 规则数量 52 条，对比 `eslint-plugin-import` 的 46 条，仅缺少 `enforce-node-protocol-usage`；本仓库当前未使用该规则。
+2. 提供 `flatConfigs.recommended` 与 `flatConfigs.typescript`，与本仓库现有接法基本对应。
+3. 规则前缀为 `import-x/`，使用方如果覆盖过 `import/order` 等规则，需要同步改为 `import-x/order`，属于破坏性变更。
+4. 使用 `flatConfigs.typescript` 时需要增加 `eslint-import-resolver-typescript` 依赖；也可以改写 resolver 设置，但建议直接补齐依赖。
+5. 维护活跃，2026-12-04 刚发布 4.19.0，明确声明支持 ESLint v10。
+
+#### @eslint-react/eslint-plugin
+
+结论：是当前唯一成熟且明确支持 ESLint v10 的 React 规则集替代，但不是 `eslint-plugin-react` 的无损替代。
+
+1. 规则数量 141 条，规则名称与 `eslint-plugin-react` 完全不同，不能直接替换规则名。
+2. 提供 `recommended`、`recommended-typescript`、`strict` 等 flat config，支持 JSX/TSX。
+3. 要求 Node.js `>= 20.19.0`，且 `typescript` 是必需 peer；如果本包继续声明 `engines.node >=18`，不能直接引入。
+4. 没有 `react/prop-types` 对应规则；TypeScript 项目通常也不需要该规则，但会改变纯 JS React 项目的检查行为。
+5. 与 ESLint 10 的 Node.js 最低版本一致，因此适合放在 v10 大版本线，而不是继续兼容 Node 18 的 v2 线。
+6. 维护活跃，2026-12-02 发布 5.30.8。
+
+#### eslint-plugin-import-lite
+
+结论：不适合本仓库。
+
+1. 只有 9 条规则，且没有 `import/order`。
+2. 本仓库启用了 `import/order`，迁移后会直接丢失该能力。
+3. 适合只想要少量 import 校验的轻量配置，不适合作为当前配置的等价替代。
+
+### 复核后的建议
+
+1. 将 ESLint v10 支持放到下一个 major（v3）处理，不直接升级主线；v2 继续服务 ESLint 9。
+2. v3 中把 `eslint-plugin-import` 替换为 `eslint-plugin-import-x`，并补充 `eslint-import-resolver-typescript`。
+3. React 入口有两种选择：
+   - 优先保证 v10 可用：切换到 `@eslint-react/eslint-plugin`，接受规则名与规则集变化，移除 `react/prop-types`，按 major 发布。
+   - 优先保证现有 React 规则语义：等待 `eslint-plugin-react` 发布 v10 兼容版本；在此期间 React 入口不宣称支持 v10。
+4. 正式迁移前先开 PoC 分支，用全部现有测试入口在 ESLint 10 下跑通，并对比 React 规则输出差异。
+5. 不通过 `peerDependencyRules` 或 git 依赖绕过兼容性检查；这会把不确定性留给使用方。

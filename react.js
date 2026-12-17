@@ -1,25 +1,16 @@
 import { defineConfig } from 'eslint/config'
-import react from 'eslint-plugin-react'
-import { languageOptions } from './utils.js'
+import eslintReact from '@eslint-react/eslint-plugin'
+import { __ERROR__, languageOptions } from './utils.js'
 import browserConfig from './browser.js'
 
 export default defineConfig([
     browserConfig,
     {
         files: ['**/*.{js,jsx,mjs,cjs,ts,tsx,mts,cts}'],
-        plugins: {
-            react,
-        },
-        extends: [react.configs.flat.recommended, react.configs.flat['jsx-runtime']],
+        extends: [eslintReact.configs['recommended-typescript']],
         languageOptions,
         rules: {
-            'react/prop-types': 1, // props 类型检查
-        },
-        settings: {
-            react: {
-                version: 'detect',
-                defaultVersion: '18',
-            },
+            '@eslint-react/dom-no-unsafe-target-blank': [__ERROR__], // 禁止 target="_blank" 缺少 rel="noopener noreferrer"
         },
     },
 ])

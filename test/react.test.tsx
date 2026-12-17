@@ -1,4 +1,25 @@
-// 测试TypeScript规则的边界情况（不使用React）
+// 测试TypeScript规则的边界情况，并验证 React 入口真实 JSX 解析
+
+interface GreetingProps {
+    name: string
+    items: string[]
+}
+
+export function Greeting({ name, items }: GreetingProps) {
+    return (
+        <section>
+            <h1>{name}</h1>
+            <ul>
+                {items.map((item, index) => (
+                    // 触发 @eslint-react/no-array-index-key 警告，验证 React 规则已启用
+                    <li key={index}>{item}</li>
+                ))}
+            </ul>
+        </section>
+    )
+}
+
+// 以下为原有 TypeScript 规则测试样例
 
 // 1. 测试接口定义
 interface ComponentConfig {

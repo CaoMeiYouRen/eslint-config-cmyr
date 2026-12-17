@@ -1,3 +1,15 @@
+interface StrictReactCardProps {
+    title: string
+}
+
+function StrictReactCard({ title }: StrictReactCardProps) {
+    return <div>{title}</div>
+}
+
+export function renderStrictReactCard(title: string): JSX.Element {
+    return <StrictReactCard title={title} />
+}
+
 interface StrictReactPayload {
     title: string
     nested: {

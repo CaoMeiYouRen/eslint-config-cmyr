@@ -19,7 +19,7 @@
 
 ## 草梅友仁个人使用的 eslint 检测规范
 
-支持 ESLint v9+ 的扁平化配置（Flat Config）
+支持 ESLint v10 的扁平化配置（Flat Config，ESM-only），要求 Node.js `^22.13.0 || >=24`。
 
 ```sh
 "lint": "cross-env NODE_ENV=production eslint src --fix"
@@ -40,9 +40,21 @@ npm install typescript eslint --save-dev
 npm install eslint-config-cmyr --save-dev
 ```
 
-### 从 2.x 升级
+### 从 2.x 升级到 3.x
 
-自 2.4.0 起，本配置内部的 import 插件由 `eslint-plugin-import` 替换为 `eslint-plugin-import-x`。
+3.0.0 是破坏性大版本，主要变更如下：
+
+1. 要求 Node.js `^22.13.0 || >=24` 与 ESLint 10（`peerDependencies.eslint` 为 `^10.0.0`）。
+2. 本包改为 ESM-only，移除全部 `require` 导出；`eslint.config.cjs` 请改为 `eslint.config.mjs`（或使用 ESM 的 `eslint.config.js`）。
+3. React 入口使用的插件由 `eslint-plugin-react` 替换为 `@eslint-react/eslint-plugin`：
+   - 移除 `eslint-plugin-react`，安装 `@eslint-react/eslint-plugin`。
+   - 规则前缀由 `react/*` 改为 `@eslint-react/*`，并移除无对应规则的 `react/prop-types`。
+   - 不再使用 `settings.react.version` 与 `jsx-runtime` 配置。
+   - 默认启用 `@eslint-react` 的推荐规则，`react/strict` 额外启用严格类型检查规则。
+4. 同时使用 `eslint-plugin-react-hooks` 的项目需升级到 `^7.1.1`，flat 配置路径改为 `reactHooks.configs.flat[...]`；并建议通过 `@eslint-react/eslint-plugin` 的 `disable-conflict-eslint-plugin-react-hooks` 预设关闭重叠的 `react-hooks/*` 规则。
+5. `@eslint/js` v10 的推荐规则新增 `no-unassigned-vars`、`no-useless-assignment`、`preserve-caught-error`，升级后可能新增 lint 报告。
+
+自 2.4.0 起，本配置内部的 import 插件由 `eslint-plugin-import` 替换为 `eslint-plugin-import-x`；从更早的 2.x 版本升级到 3.x 时同样需要处理：
 
 1. 如果项目只是为本配置安装过 `eslint-plugin-import`，且没有其他配置使用 `import/*` 规则，可以从 `devDependencies` 中移除。
 2. 自定义规则覆盖需要改用 `import-x/*`，例如 `import-x/order`。
@@ -51,7 +63,7 @@ npm install eslint-config-cmyr --save-dev
 
 ## 配置
 
-### ESLint v9+ （推荐）
+### ESLint v10（ESM，推荐）
 
 使用新的扁平化配置格式：
 
@@ -121,7 +133,7 @@ export default defineConfig([cmyrVueStrict]);
 #### React 项目
 
 ```bash
-npm install typescript eslint eslint-plugin-react eslint-config-cmyr --save-dev
+npm install typescript eslint @eslint-react/eslint-plugin eslint-config-cmyr --save-dev
 ```
 
 ```js
@@ -130,6 +142,21 @@ import { defineConfig } from "eslint/config";
 import cmyr from "eslint-config-cmyr/react";
 
 export default defineConfig([cmyr]);
+```
+
+同时使用 `eslint-plugin-react-hooks@7+` 时，请使用其 flat 配置并避免与内置 `@eslint-react` 规则重复报告：
+
+```js
+import { defineConfig } from "eslint/config";
+import cmyr from "eslint-config-cmyr/react";
+import eslintReact from "@eslint-react/eslint-plugin";
+import reactHooks from "eslint-plugin-react-hooks";
+
+export default defineConfig([
+    cmyr,
+    reactHooks.configs.flat["recommended-latest"],
+    eslintReact.configs["disable-conflict-eslint-plugin-react-hooks"],
+]);
 ```
 
 #### React 项目（严格模式）
@@ -199,4 +226,4 @@ export default withNuxt(cmyrNuxtStrict, {
 3. `eslint-config-cmyr/vue/strict`
 4. `eslint-config-cmyr/nuxt/strict`
 
-这些入口都会在对应环境规则之上，额外启用类型感知的 TypeScript 严格检查；新增规则以 `warning` 为主，适合渐进式治理。
+这些入口都会在对应环境规则之上，额外启用类型感知的 TypeScript 严格检查；新增规则以 `warning` 为主，适合渐进式治理。React 严格模式还会启用 `@eslint-react` 的严格类型检查规则。

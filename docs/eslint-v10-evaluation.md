@@ -1,6 +1,8 @@
 # ESLint v10 升级评估
 
-更新时间：2026-11-22（插件替代方案复核：2026-12-05）
+更新时间：2026-12-17（历史评估：2026-11-22、2026-12-05、2026-12-06）
+
+> 2026-12-17 已决定按 v3.0.0 实施本方案，详见文末《实施决策（2026-12-17）》。以下历史评估保留用于记录背景。
 
 ## 结论
 
@@ -179,3 +181,35 @@ ESLint v10 仅支持以下 Node.js 范围：
 2. 本次变更按 `feat` 发布 minor。
 3. ESLint v10 大版本后续只处理 `eslint`、`@eslint/js`、Node engines 与 React 方案。
 4. 下游迁移点见上一节；使用方需要同步检查 `import/*` 规则覆盖与 `eslint-disable` 注释。
+
+## 实施决策（2026-12-17）
+
+决定在下一个 major（v3.0.0）完成以下三方面变更，并先在 `beta` 分支发布预发布版本验证，正式发布前需经用户确认：
+
+### 1. 基线与 ESM-only
+
+1. `engines.node` 调整为 `^22.13.0 || >=24`，不再支持已 EOL 的 Node 20（ESLint 10 官方支持范围为 `^20.19.0 || ^22.13.0 || >=24`）。
+2. `peerDependencies.eslint` 调整为 `^10.0.0`；升级 `eslint@^10.17.0`、`@eslint/js@^10.0.1`、`typescript-eslint@^8.76.0`、`eslint-plugin-vue@^10.13.0`、`vue-eslint-parser@^10.5.1`、`eslint-plugin-import-x@^4.20.3`；`@stylistic/eslint-plugin` 维持 `^5.10.0`。
+3. 全部入口改为 ESM-only：移除 `exports` 中所有 `require` 条件，删除 `dist` CJS 产物链路（`tsdown.config.ts`、`tsdown` 依赖、`build` 脚本、工作流构建步骤）。
+4. 影响评估：本地抽查 39 个带 ESLint 配置的下游仓库，全部使用 ESM `import`，无 `require('eslint-config-cmyr...')` 使用方；外部 `eslint.config.cjs` 使用方需迁移到 ESM 配置。
+5. ESM-only 同时消除了 `@eslint-react/eslint-plugin` 作为 ESM-only 包无法被 CJS 产物 `require` 的问题（临时 PoC 中 `dist/react.cjs` 报 `ERR_PACKAGE_PATH_NOT_EXPORTED`）。
+
+### 2. React 插件迁移
+
+1. React 默认入口改用 `@eslint-react/eslint-plugin@^5.30.9` 的 `recommended-typescript` 预设，移除 `eslint-plugin-react`、`settings.react.version`、`jsx-runtime` 与 `react/prop-types`。
+2. 在 `react.js` 显式启用 `@eslint-react/dom-no-unsafe-target-blank`（error 级别），补回旧 `react/jsx-no-target-blank` 的安全检查。
+3. `react-strict.js` 额外启用 `@eslint-react/eslint-plugin` 的 `strict-type-checked` 预设，提供类型感知的严格 React 规则。
+4. 下游 `react-vite-template` 升级 `eslint-plugin-react-hooks` 到 `^7.1.1`，改用 `reactHooks.configs.flat['recommended-latest']`，并通过 `eslintReact.configs['disable-conflict-eslint-plugin-react-hooks']` 关闭与 `@eslint-react` 重叠的 `react-hooks/*` 规则。
+5. `@eslint-react` 的 `recommended-typescript` 预设启用 65 条规则，`react/strict` 的 `strict-type-checked` 预设启用 75 条规则；不保留已不适用的 `jsx-uses-vars`、`jsx-uses-react`、`react-in-jsx-scope` 与 `react/prop-types`。
+
+### 3. 规则取舍
+
+1. `@eslint/js@10` 推荐规则新增的 `no-unassigned-vars`、`no-useless-assignment`、`preserve-caught-error` 保持启用，并记录为调用方可能新增的 lint 报告。
+2. React 规则采用 `@eslint-react` 预设作为基线；除显式启用 `dom-no-unsafe-target-blank` 与 strict 预设外，暂不逐条禁用兼容预设中的规则；后续按实际告警噪音调整。
+3. 下游项目的 hooks 冲突规则由使用方通过 `disable-conflict-eslint-plugin-react-hooks` 处理，不写入本包默认配置，避免在未安装 `eslint-plugin-react-hooks` 的项目中引用不存在的规则。
+
+### 4. 验证与发布
+
+1. 在 `beta` 分支实现，运行 `pnpm run lint`、`pnpm run test` 与目标包入口导入冒烟；补充真实 JSX/TSX 样例覆盖 React 默认与 strict 入口。
+2. 发布前验证 `pnpm pack` 产物不依赖 `dist`，ESM 各入口可加载且 `require` 入口按预期不可用。
+3. 先发布 `beta` 预发布版本，用户确认后再进入正式发布与 `react-vite-template` 下游升级。

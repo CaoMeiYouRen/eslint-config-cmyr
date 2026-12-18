@@ -25,6 +25,11 @@ const literalObject = { type: 'test' } as const
 
 // 6. 测试ES模块导入
 import * as fs from 'fs'
+import { runtimeValue, TypeOnlyInterface } from './fixtures/type-pkg/runtime.js'
+
+// 验证纯类型导出不会被 import-x/named 误报
+const typeFixturePayload: TypeOnlyInterface = { value: runtimeValue }
+console.info(typeFixturePayload, fs.existsSync('package.json'))
 
 // 7. 测试接口定义
 interface TestInterface {

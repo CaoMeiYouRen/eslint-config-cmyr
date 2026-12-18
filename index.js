@@ -55,7 +55,9 @@ export default defineConfig([
             'no-return-assign': [2], // 禁止在返回语句中赋值
             // 'no-shadow': [2], // 禁止变量声明与外层作用域的变量同名
             'no-unneeded-ternary': [2], // 禁止可以在有更简单的可替代的表达式时使用三元操作符
+            'no-unused-vars': [0], // 禁止出现未使用过的变量
             'no-use-before-define': [0], // 禁止在变量定义之前使用它们
+            'no-useless-assignment': [0], // ESLint v10 新增推荐规则，默认关闭以减少迁移成本
             'no-useless-call': [1], // 禁止不必要的 .call() 和 .apply()
             'no-useless-constructor': [__ERROR__], // 禁用不必要的构造函数
             'no-useless-return': [__ERROR__], // 禁止多余的 return 语句
@@ -76,7 +78,7 @@ export default defineConfig([
 
             'no-redeclare': [0], // 禁止重新声明变量
             'no-shadow': [0], // 禁止变量声明与外层作用域的变量同名
-            'no-unused-vars': [0], // 禁止出现未使用过的变量
+            'preserve-caught-error': [0], // ESLint v10 新增推荐规则，默认关闭以减少迁移成本
         },
     },
     // 代码风格规则
@@ -103,6 +105,7 @@ export default defineConfig([
             '@stylistic/operator-linebreak': [1, 'before', { overrides: { '=': 'after' } }], // 强制执行运算符的一致换行风格。
             '@stylistic/indent': [1, 4, { SwitchCase: 1, offsetTernaryExpressions: false, tabLength: 4 }], // 强制使用一致的缩进风格
             '@stylistic/no-trailing-spaces': [1, { skipBlankLines: true, ignoreComments: false }], // 禁止行尾空格。允许空行出现尾随空格
+            '@stylistic/list-style': [0], // @stylistic v6 新增默认规则，默认关闭以减少迁移成本，可按需显式开启
         },
     },
     // import 插件配置
@@ -126,6 +129,7 @@ export default defineConfig([
             'import-x/order': 1,
             'import-x/default': 0,
             'import-x/namespace': 0,
+            'import-x/named': 0, // TypeScript 类型导入会误报，关闭以对齐旧 typescript 预设行为
             'import-x/no-named-as-default': 0,
             'import-x/no-named-as-default-member': 0,
         },

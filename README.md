@@ -42,24 +42,13 @@ npm install eslint-config-cmyr --save-dev
 
 ### 从 2.x 升级到 3.x
 
-3.0.0 是破坏性大版本，主要变更如下：
+3.0.0 是破坏性大版本，核心变更如下：
 
-1. 要求 Node.js `^22.13.0 || >=24` 与 ESLint 10（`peerDependencies.eslint` 为 `^10.0.0`）。
-2. 本包改为 ESM-only，移除全部 `require` 导出；`eslint.config.cjs` 请改为 `eslint.config.mjs`（或使用 ESM 的 `eslint.config.js`）。
-3. React 入口使用的插件由 `eslint-plugin-react` 替换为 `@eslint-react/eslint-plugin`：
-   - 移除 `eslint-plugin-react`，安装 `@eslint-react/eslint-plugin`。
-   - 规则前缀由 `react/*` 改为 `@eslint-react/*`，并移除无对应规则的 `react/prop-types`。
-   - 不再使用 `settings.react.version` 与 `jsx-runtime` 配置。
-   - 默认启用 `@eslint-react` 的推荐规则，`react/strict` 额外启用严格类型检查规则。
-4. 同时使用 `eslint-plugin-react-hooks` 的项目需升级到 `^7.1.1`，flat 配置路径改为 `reactHooks.configs.flat[...]`；并建议通过 `@eslint-react/eslint-plugin` 的 `disable-conflict-eslint-plugin-react-hooks` 预设关闭重叠的 `react-hooks/*` 规则。
-5. `@eslint/js` v10 的推荐规则新增 `no-unassigned-vars`、`no-useless-assignment`、`preserve-caught-error`，升级后可能新增 lint 报告。
+1. 要求 Node.js `^22.13.0 || >=24` 与 ESLint 10，并改为 ESM-only（不再提供 `require` 导出）。
+2. React 入口从 `eslint-plugin-react` 迁移到 `@eslint-react/eslint-plugin`，`react/strict` 同时启用严格类型检查规则。
+3. 依赖升级到 `@eslint/js` 10、`eslint-plugin-vue` 10.13+、`@stylistic/eslint-plugin` 6.1，规则集有新增与弃用变化。
 
-自 2.4.0 起，本配置内部的 import 插件由 `eslint-plugin-import` 替换为 `eslint-plugin-import-x`；从更早的 2.x 版本升级到 3.x 时同样需要处理：
-
-1. 如果项目只是为本配置安装过 `eslint-plugin-import`，且没有其他配置使用 `import/*` 规则，可以从 `devDependencies` 中移除。
-2. 自定义规则覆盖需要改用 `import-x/*`，例如 `import-x/order`。
-3. `eslint-disable` 注释中的 `import/*` 也需要同步改为 `import-x/*`，否则会报 `Definition for rule ... was not found`。
-4. 不需要手动安装 `eslint-plugin-import-x`，它是本包的运行时依赖。
+完整迁移步骤见 [v2 升级到 v3 指南](./docs/v2-to-v3.md)，具体差异见 [CHANGELOG.md](./CHANGELOG.md)。
 
 ## 配置
 

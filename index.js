@@ -37,10 +37,9 @@ export default defineConfig([
             'no-debugger': [__PROD_ERROR__], // 禁止debugger
             'no-div-regex': [1], // 禁止除法操作符显式的出现在正则表达式开始的位置
             'no-duplicate-imports': [2], // 禁止模块重复导入
-            'no-else-return': [2,
-                {
-                    allowElseIf: false, // 禁止在 return 之后有 else if 块
-                }], // 禁止在 else 前有 return
+            'no-else-return': [2, {
+                allowElseIf: false, // 禁止在 return 之后有 else if 块
+            }], // 禁止在 else 前有 return
             'no-empty': [1], // 禁止有空代码块
             'no-eval': [2], // 禁用 eval()
             'no-extend-native': [2, { exceptions: [] }], // 禁止扩展原生对象

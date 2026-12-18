@@ -1,8 +1,8 @@
 # ESLint v10 升级评估
 
-更新时间：2026-12-17（历史评估：2026-11-22、2026-12-05、2026-12-06）
+更新时间：2026-12-18（历史评估：2026-11-22、2026-12-05、2026-12-06）
 
-> 2026-12-17 已决定按 v3.0.0 实施本方案，详见文末《实施决策（2026-12-17）》。以下历史评估保留用于记录背景。
+> 2026-12-17 已决定按 v3.0.0 实施本方案；2026-12-18 补充 `@stylistic/eslint-plugin` v6 升级决策。以下历史评估保留用于记录背景。
 
 ## 结论
 
@@ -189,7 +189,7 @@ ESLint v10 仅支持以下 Node.js 范围：
 ### 1. 基线与 ESM-only
 
 1. `engines.node` 调整为 `^22.13.0 || >=24`，不再支持已 EOL 的 Node 20（ESLint 10 官方支持范围为 `^20.19.0 || ^22.13.0 || >=24`）。
-2. `peerDependencies.eslint` 调整为 `^10.0.0`；升级 `eslint@^10.17.0`、`@eslint/js@^10.0.1`、`typescript-eslint@^8.76.0`、`eslint-plugin-vue@^10.13.0`、`vue-eslint-parser@^10.5.1`、`eslint-plugin-import-x@^4.20.3`；`@stylistic/eslint-plugin` 维持 `^5.10.0`。
+2. `peerDependencies.eslint` 调整为 `^10.0.0`；升级 `eslint@^10.17.0`、`@eslint/js@^10.0.1`、`typescript-eslint@^8.76.0`、`eslint-plugin-vue@^10.13.0`、`vue-eslint-parser@^10.5.1`、`eslint-plugin-import-x@^4.20.3`；`@stylistic/eslint-plugin` 升级到 `^6.1.0`（2026-12-18 补充决策，详见文末）。
 3. 全部入口改为 ESM-only：移除 `exports` 中所有 `require` 条件，删除 `dist` CJS 产物链路（`tsdown.config.ts`、`tsdown` 依赖、`build` 脚本、工作流构建步骤）。
 4. 影响评估：本地抽查 39 个带 ESLint 配置的下游仓库，全部使用 ESM `import`，无 `require('eslint-config-cmyr...')` 使用方；外部 `eslint.config.cjs` 使用方需迁移到 ESM 配置。
 5. ESM-only 同时消除了 `@eslint-react/eslint-plugin` 作为 ESM-only 包无法被 CJS 产物 `require` 的问题（临时 PoC 中 `dist/react.cjs` 报 `ERR_PACKAGE_PATH_NOT_EXPORTED`）。
@@ -213,3 +213,13 @@ ESLint v10 仅支持以下 Node.js 范围：
 1. 在 `beta` 分支实现，运行 `pnpm run lint`、`pnpm run test` 与目标包入口导入冒烟；补充真实 JSX/TSX 样例覆盖 React 默认与 strict 入口。
 2. 发布前验证 `pnpm pack` 产物不依赖 `dist`，ESM 各入口可加载且 `require` 入口按预期不可用。
 3. 先发布 `beta` 预发布版本，用户确认后再进入正式发布与 `react-vite-template` 下游升级。
+
+### 5. `@stylistic/eslint-plugin` v6 升级决策（2026-12-18）
+
+在 3.0.0-beta.1 基础上验证 `@stylistic/eslint-plugin@6.1.0`，决定在 v3 beta 线升级到 `^6.1.0`：
+
+1. 依赖兼容性：v6 要求 Node.js `^20.19.0 || ^22.13.0 || >=24`，peer 为 `eslint ^9 || ^10`，与当前 v3 的 Node.js/ESLint 基线一致；`eslint-plugin-vue@10.13.0` 的 peer 范围已包含 `^6.0.0`，不再存在旧评估中 v5 与 vue 10.12.1 的冲突。`oxlint` 是可选 peer，无需安装。
+2. 规则变化：v6 移除 `jsx-indent`、`jsx-props-no-multi-spaces`、`jsx-sort-props`，本仓库未引用这些规则；`array-bracket-spacing` 与 `object-curly-spacing` 自 6.0.0 起弃用并由 `list-style` 取代。`customize()` 默认启用 `@stylistic/list-style`（warn），同时覆盖括号内空格与换行一致性；`index.js` 中原有 `no-else-return` 数组排版会新增一条 `list-style` warning，已同步调整格式。`jsx-shorthand-boolean`、`jsx-shorthand-fragment` 为新规则但不在 `customize` 默认预设中，暂不启用。
+3. 实测结果：临时副本中 `pnpm run test` 全部入口通过、`eslint .` 0 error、`tsc --noEmit` 通过；`electron-vite-template`、`nuxt-latest-template`、`react-vite-template` 三个试点使用相同配置对比 v5/v6，错误/warning 数量一致；针对试点 24 个文件（含 5 个 `.vue`）单独扫描 `list-style` 无新增 warning。
+4. Vue/Nuxt 说明：`eslint-plugin-vue@10.13.0` 仍通过 `@stylistic` 的 `array-bracket-spacing` 与 `object-curly-spacing` 包装 `vue/*` 规则，因此每次 lint Vue/Nuxt 文件时 stderr 会输出两条 `@stylistic/eslint-plugin` 弃用提示；不影响规则结果与退出码，待 `eslint-plugin-vue` 迁移到 `list-style` 后自然消失。
+5. 文档与迁移：README 已补充 v6 的 `list-style` warning 行为、旧间距规则弃用及 Vue/Nuxt 提示说明；下游如有 `--max-warnings 0`，升级后应运行 `eslint --fix` 并复核格式。

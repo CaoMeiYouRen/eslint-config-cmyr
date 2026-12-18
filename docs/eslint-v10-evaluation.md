@@ -204,7 +204,7 @@ ESLint v10 仅支持以下 Node.js 范围：
 
 ### 3. 规则取舍
 
-1. `@eslint/js@10` 推荐规则新增的 `no-unassigned-vars`、`no-useless-assignment`、`preserve-caught-error` 保持启用，并记录为调用方可能新增的 lint 报告。
+1. `@eslint/js@10` 推荐规则新增的 `no-unassigned-vars` 保持启用；`no-useless-assignment`、`preserve-caught-error` 因下游存量项目命中较多，默认关闭以减少迁移成本，可在项目配置中显式开启（2026-12-18 兼容性抽查后调整）。
 2. React 规则采用 `@eslint-react` 预设作为基线；除显式启用 `dom-no-unsafe-target-blank` 与 strict 预设外，暂不逐条禁用兼容预设中的规则；后续按实际告警噪音调整。
 3. 下游项目的 hooks 冲突规则由使用方通过 `disable-conflict-eslint-plugin-react-hooks` 处理，不写入本包默认配置，避免在未安装 `eslint-plugin-react-hooks` 的项目中引用不存在的规则。
 
@@ -223,3 +223,17 @@ ESLint v10 仅支持以下 Node.js 范围：
 3. 实测结果：临时副本中 `pnpm run test` 全部入口通过、`eslint .` 0 error、`tsc --noEmit` 通过；`electron-vite-template`、`nuxt-latest-template`、`react-vite-template` 三个试点使用相同配置对比 v5/v6，错误/warning 数量一致；针对试点 24 个文件（含 5 个 `.vue`）单独扫描 `list-style` 无新增 warning。
 4. Vue/Nuxt 说明：`eslint-plugin-vue@10.13.0` 仍通过 `@stylistic` 的 `array-bracket-spacing` 与 `object-curly-spacing` 包装 `vue/*` 规则，因此每次 lint Vue/Nuxt 文件时 stderr 会输出两条 `@stylistic/eslint-plugin` 弃用提示；不影响规则结果与退出码，待 `eslint-plugin-vue` 迁移到 `list-style` 后自然消失。
 5. 文档与迁移：README 已补充 v6 的 `list-style` warning 行为、旧间距规则弃用及 Vue/Nuxt 提示说明；下游如有 `--max-warnings 0`，升级后应运行 `eslint --fix` 并复核格式。
+
+### 6. 下游兼容性扩展抽查与默认规则调整（2026-12-18）
+
+扩展抽查 13 个主力项目和 6 个模板候选（临时副本升级至 `3.0.0-beta.2`，未修改主力项目）：
+
+1. 主力项目中仅 `push-all-in-one` 直接通过；`cmyr-skills-agents` 收紧全局 `brace-expansion` override 后通过。
+2. `import-x/named` 在 TypeScript 纯类型导入上出现大量误报（影响 `rss-impact-server`、`rsshub-never-die`、`push-all-in-cloud`、`tinyfish-mcp`、`sharp-cloud-uploader`、`rss-impact-web` 等项目）；决定在 `index.js` 中默认关闭 `import-x/named`，对齐旧 `eslint-plugin-import` typescript 预设行为。
+3. `@eslint/js@10` 的 `no-useless-assignment` 与 `preserve-caught-error` 在主力项目产生大量新增错误；决定默认关闭这两条规则，`no-unassigned-vars` 保持启用。`@stylistic/list-style` 在大型项目产生数百条 warning 与较大格式化 diff；决定默认关闭，需要时可显式开启（旧的 `array-bracket-spacing` / `object-curly-spacing` 在 v6 已弃用，默认不再检查这两类括号间距）。
+4. 下游兼容问题：
+   - 全局 `minimatch` / `brace-expansion` override 会破坏 `eslint-plugin-import-x` 加载，由下游改为按大版本限定 override；
+   - 直接依赖 `typescript-eslint` 的项目需对齐 `^8.76.0`，否则会出现插件重复注册；
+   - 相关说明已写入 `docs/v2-to-v3.md`。
+5. Vue/Nuxt 项目仍会因 `eslint-plugin-vue@10.13.0` 输出两条 `@stylistic` 弃用提示，退出码不受影响；保持文档说明。
+6. 抽查并实际升级 5 个模板：`electron-vite-template`、`nuxt-latest-template`、`react-vite-template`、`nest-template`、`tauri-template`（lint/build 通过）；`hono-template` 暂未升级（存在 `import-x/named` 误报，待规则默认关闭后的版本验证）；改动暂未提交/推送。

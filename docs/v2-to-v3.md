@@ -48,19 +48,38 @@ export default defineConfig([
 
 ## 新增与弃用规则
 
-### `@eslint/js` v10
+### 默认关闭的规则
 
-推荐规则新增以下规则，升级后可能新增 lint 报告：
+为降低存量项目迁移成本，3.0.0 默认关闭以下规则，需要时可在项目配置中显式开启：
 
-- `no-unassigned-vars`
-- `no-useless-assignment`
-- `preserve-caught-error`
+- `no-useless-assignment`（`@eslint/js` v10 新增推荐规则）
+- `preserve-caught-error`（`@eslint/js` v10 新增推荐规则）
+- `@stylistic/list-style`（`@stylistic/eslint-plugin` v6 新增默认规则）
+- `import-x/named`（TypeScript 类型导入会误报，关闭以对齐旧 typescript 预设行为）
+
+`@eslint/js` v10 新增的 `no-unassigned-vars` 保持启用。需要重新启用示例：
+
+```js
+{
+    rules: {
+        'no-useless-assignment': 'error',
+        'preserve-caught-error': 'error',
+        '@stylistic/list-style': 'warn',
+    },
+}
+```
 
 ### `@stylistic/eslint-plugin` v6
 
-1. `customize()` 默认启用新的 `@stylistic/list-style` 规则，检查括号内空格及换行风格（如 `{ a: 1 }` 与数组/对象内部混排换行），可能新增 warning，可运行 `eslint --fix` 统一格式。
-2. `@stylistic/array-bracket-spacing` 与 `@stylistic/object-curly-spacing` 已被弃用并由 `list-style` 取代。
+1. `customize()` 默认包含 `@stylistic/list-style` 规则，检查括号内空格及换行风格（如 `{ a: 1 }` 与数组/对象内部混排换行）；本配置默认将其关闭以减少迁移时的格式改动，可按需开启并运行 `eslint --fix`。
+2. `@stylistic/array-bracket-spacing` 与 `@stylistic/object-curly-spacing` 已被弃用并由 `list-style` 取代；在 `list-style` 默认关闭的情况下，本包默认不再检查这两类括号间距。
 3. Vue/Nuxt 项目使用 `eslint-plugin-vue@10.13.0` 时会额外输出两条 `@stylistic` 弃用提示（`array-bracket-spacing` / `object-curly-spacing`），这是插件内部兼容层产生的提示，不影响 lint 结果和退出码。
+
+## 下游配置注意事项
+
+1. **pnpm overrides**：`eslint-plugin-import-x` 间接依赖 `minimatch` 与 `brace-expansion`。不要在 `pnpm-workspace.yaml` 中无条件全局覆盖这两个包；应限定到对应大版本，例如 `minimatch@^3`、`brace-expansion@^1`、`brace-expansion@^2`，否则会在加载 ESLint 配置时报缺少 `minimatch` / `expand` 导出。此类 override 由下游项目自行调整。
+2. **`typescript-eslint` 版本**：同时直接依赖并导入 `typescript-eslint` 的项目应将其对齐到 `^8.76.0`；版本过旧会与本包内置版本形成两份插件实例，触发 `Cannot redefine plugin "tseslint"`。
+3. **`minimumReleaseAge`**：启用最小发布年龄策略的项目安装 beta 版本时，需要将对应版本加入 `minimumReleaseAgeExclude`（pnpm 也可能在安装时自动写入）。
 
 ## 查看完整差异
 

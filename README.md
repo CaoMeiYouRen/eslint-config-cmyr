@@ -46,7 +46,7 @@ npm install eslint-config-cmyr --save-dev
 
 1. 要求 Node.js `^22.13.0 || >=24` 与 ESLint 10，并改为 ESM-only（不再提供 `require` 导出）。
 2. React 入口从 `eslint-plugin-react` 迁移到 `@eslint-react/eslint-plugin`，`react/strict` 同时启用严格类型检查规则。
-3. 依赖升级到 `@eslint/js` 10、`eslint-plugin-vue` 10.13+、`@stylistic/eslint-plugin` 6.1，规则集有新增与弃用变化。
+3. 依赖升级到 `@eslint/js` 10、`eslint-plugin-vue` 10.13+、`@stylistic/eslint-plugin` 6.1；为降低迁移成本，`no-useless-assignment`、`preserve-caught-error`、`@stylistic/list-style` 与 `import-x/named` 默认关闭。
 
 完整迁移步骤见 [v2 升级到 v3 指南](./docs/v2-to-v3.md)，具体差异见 [CHANGELOG.md](./CHANGELOG.md)。
 

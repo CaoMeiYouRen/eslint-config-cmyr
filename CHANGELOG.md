@@ -1,5 +1,12 @@
 # eslint-config-cmyr
 
+# [3.0.0-beta.2](https://github.com/CaoMeiYouRen/eslint-config-cmyr/compare/v3.0.0-beta.1...v3.0.0-beta.2) (2026-12-18)
+
+
+### ✨ 新功能
+
+* **stylistic:** 升级 @stylistic/eslint-plugin 至 v6 ([17cf504](https://github.com/CaoMeiYouRen/eslint-config-cmyr/commit/17cf504))
+
 # [3.0.0-beta.1](https://github.com/CaoMeiYouRen/eslint-config-cmyr/compare/v2.4.0...v3.0.0-beta.1) (2026-12-17)
 
 

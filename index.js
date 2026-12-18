@@ -95,6 +95,11 @@ export default defineConfig([
         severity: 'warn', // 设置错误级别为 warn
     }),
     {
+        rules: {
+            '@stylistic/list-style': [0], // @stylistic v6 新增默认规则，默认关闭以减少迁移成本，可按需显式开启
+        },
+    },
+    {
         files: ['**/*.{js,jsx,mjs,cjs,ts,tsx,mts,cts}'],
         rules: {
             '@stylistic/quote-props': [1, 'as-needed', { keywords: false, numbers: true }], // 当没有严格要求时，禁止对象字面量属性名称使用引号
@@ -105,7 +110,6 @@ export default defineConfig([
             '@stylistic/operator-linebreak': [1, 'before', { overrides: { '=': 'after' } }], // 强制执行运算符的一致换行风格。
             '@stylistic/indent': [1, 4, { SwitchCase: 1, offsetTernaryExpressions: false, tabLength: 4 }], // 强制使用一致的缩进风格
             '@stylistic/no-trailing-spaces': [1, { skipBlankLines: true, ignoreComments: false }], // 禁止行尾空格。允许空行出现尾随空格
-            '@stylistic/list-style': [0], // @stylistic v6 新增默认规则，默认关闭以减少迁移成本，可按需显式开启
         },
     },
     // import 插件配置

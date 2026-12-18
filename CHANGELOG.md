@@ -1,5 +1,12 @@
 # eslint-config-cmyr
 
+# [3.0.0-beta.3](https://github.com/CaoMeiYouRen/eslint-config-cmyr/compare/v3.0.0-beta.2...v3.0.0-beta.3) (2026-12-18)
+
+
+### 🐛 Bug 修复
+
+* **eslint:** 修复 import-x/named 误报并默认关闭高噪音规则 ([5ec07f9](https://github.com/CaoMeiYouRen/eslint-config-cmyr/commit/5ec07f9))
+
 # [3.0.0-beta.2](https://github.com/CaoMeiYouRen/eslint-config-cmyr/compare/v3.0.0-beta.1...v3.0.0-beta.2) (2026-12-18)
 
 

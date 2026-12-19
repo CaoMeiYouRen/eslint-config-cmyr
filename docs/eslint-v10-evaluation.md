@@ -1,6 +1,6 @@
 # ESLint v10 升级评估
 
-更新时间：2026-12-18（历史评估：2026-11-22、2026-12-05、2026-12-06）
+更新时间：2026-12-20（历史评估：2026-11-22、2026-12-05、2026-12-06、2026-12-18）
 
 > 2026-12-17 已决定按 v3.0.0 实施本方案；2026-12-18 补充 `@stylistic/eslint-plugin` v6 升级决策。以下历史评估保留用于记录背景。
 
@@ -236,4 +236,20 @@ ESLint v10 仅支持以下 Node.js 范围：
    - 直接依赖 `typescript-eslint` 的项目需对齐 `^8.76.0`，否则会出现插件重复注册；
    - 相关说明已写入 `docs/v2-to-v3.md`。
 5. Vue/Nuxt 项目仍会因 `eslint-plugin-vue@10.13.0` 输出两条 `@stylistic` 弃用提示，退出码不受影响；保持文档说明。
-6. 抽查并实际升级 5 个模板：`electron-vite-template`、`nuxt-latest-template`、`react-vite-template`、`nest-template`、`tauri-template`（lint/build 通过）；`hono-template` 暂未升级（存在 `import-x/named` 误报，待规则默认关闭后的版本验证）；改动暂未提交/推送。
+6. 抽查并实际升级 5 个模板：`electron-vite-template`、`nuxt-latest-template`、`react-vite-template`、`nest-template`、`tauri-template`（lint/build 通过，后续已提交推送）；`hono-template` 当时暂未升级（存在 `import-x/named` 误报，待规则默认关闭后的版本验证）。
+
+### 7. 试点项目收口与 3.0.0 发布评估（2026-12-20）
+
+在 `3.0.0-beta.4` 发布后，5 个模板与第二批 9 个主力试点项目均已完成实际升级和推送验证：
+
+1. 模板项目：`electron-vite-template`、`nuxt-latest-template`、`react-vite-template`、`nest-template`、`tauri-template` 均升级到 `3.0.0-beta.4`，lint/build 与推送 CI 通过。
+2. 主力项目：`rss-impact-server`、`rss-impact-web`、`push-all-in-one`、`push-all-in-cloud`、`rsshub-never-die`、`momei`、`caomei-ui`、`dependfix`、`caomei-todo` 均升级到 `3.0.0-beta.4` 并推送；全部 lint 通过（0 error，warning 保持在各自仓库门限内），推送触发的 CI 工作流通过。
+3. 试点中完成的下游适配：
+   - `rss-impact-server`：将 `src/main.ts` 中的 `import/order` 注释改为 `import-x/order`。
+   - `rss-impact-web`、`push-all-in-cloud`：收紧全局 `minimatch` / `brace-expansion` override 的作用范围（限定大版本）。
+   - `momei`、`dependfix`：将直接依赖的 `typescript-eslint` 对齐到 `^8.76.0`；`dependfix` 同步修复升级后新增的 lint 告警。
+   - `caomei-ui`：调整 2 处类型别名的 `@stylistic/operator-linebreak` 换行，在 `--max-warnings 0` 下通过。
+   - `dependfix`：大型 TypeScript / Nuxt 单仓的全量 lint 在 Node.js 默认 4GB 堆上限下 OOM；在根与 platform 的 lint 脚本中统一设置 `NODE_OPTIONS=--max-old-space-size=8192` 后通过，相关说明已补充到 `docs/v2-to-v3.md`。
+4. Vue / Nuxt 试点仍会输出 `eslint-plugin-vue@10.13.0` 触发的两条 `@stylistic` 弃用提示，不影响退出码；保持文档说明。
+5. 发布包核验：`npm pack --dry-run` 产物包含 14 个入口文件且不依赖 `dist`；`require('eslint-config-cmyr')` 按预期返回 `ERR_PACKAGE_PATH_NOT_EXPORTED`。
+6. 评估结论：`3.0.0-beta.4` 在 9 个主力项目与 5 个模板项目上验证通过，未发现阻塞发布的配置缺陷，可进入 `3.0.0` 正式发布流程；`hono-template` 与其余 `2.x` 项目可作为正式版发布后的迁移对象，不阻塞本次发布。

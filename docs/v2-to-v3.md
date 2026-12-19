@@ -80,6 +80,7 @@ export default defineConfig([
 1. **pnpm overrides**：`eslint-plugin-import-x` 间接依赖 `minimatch` 与 `brace-expansion`。不要在 `pnpm-workspace.yaml` 中无条件全局覆盖这两个包；应限定到对应大版本，例如 `minimatch@^3`、`brace-expansion@^1`、`brace-expansion@^2`，否则会在加载 ESLint 配置时报缺少 `minimatch` / `expand` 导出。此类 override 由下游项目自行调整。
 2. **`typescript-eslint` 版本**：同时直接依赖并导入 `typescript-eslint` 的项目应将其对齐到 `^8.76.0`；版本过旧会与本包内置版本形成两份插件实例，触发 `Cannot redefine plugin "tseslint"`。
 3. **`minimumReleaseAge`**：启用最小发布年龄策略的项目安装 beta 版本时，需要将对应版本加入 `minimumReleaseAgeExclude`（pnpm 也可能在安装时自动写入）。
+4. **大仓 lint 内存**：类型感知 lint 在大型 TypeScript / Nuxt 单仓中（尤其同时存在根配置与平台独立配置时）可能超过 Node.js 默认 4GB 堆上限，触发 `FATAL ERROR: Ineffective mark-compacts near heap limit Allocation failed - JavaScript heap out of memory`。可在 lint 脚本中通过 `cross-env NODE_OPTIONS=--max-old-space-size=8192 ...` 提高堆上限；`dependfix` 试点按此处理后通过全量 lint 与 CI。
 
 ## 查看完整差异
 

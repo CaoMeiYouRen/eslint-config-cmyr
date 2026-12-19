@@ -1,5 +1,24 @@
 # eslint-config-cmyr
 
+# [3.0.0](https://github.com/CaoMeiYouRen/eslint-config-cmyr/compare/v2.4.0...v3.0.0) (2026-12-19)
+
+
+### ✨ 新功能
+
+* **eslint:** 升级 ESLint v10 并切换 React 规则插件 ([d2221b6](https://github.com/CaoMeiYouRen/eslint-config-cmyr/commit/d2221b6))
+* **stylistic:** 升级 @stylistic/eslint-plugin 至 v6 ([17cf504](https://github.com/CaoMeiYouRen/eslint-config-cmyr/commit/17cf504))
+
+
+### 🐛 Bug 修复
+
+* **eslint:** 修复 import-x/named 误报并默认关闭高噪音规则 ([5ec07f9](https://github.com/CaoMeiYouRen/eslint-config-cmyr/commit/5ec07f9))
+* **stylistic:** 全局关闭 list-style 覆盖 Vue 文件 ([402c101](https://github.com/CaoMeiYouRen/eslint-config-cmyr/commit/402c101))
+
+
+### 💥 BREAKING CHANGES
+
+* **eslint:** 本包仅支持 Node.js ^22.13.0 || >=24、ESLint ^10.0.0 与 ESM import，移除全部 require 导出；React 入口从 eslint-plugin-react 迁移到 @eslint-react/eslint-plugin，移除 react/prop-types 与 settings.react.version。
+
 # [3.0.0-beta.4](https://github.com/CaoMeiYouRen/eslint-config-cmyr/compare/v3.0.0-beta.3...v3.0.0-beta.4) (2026-12-18)
 
 
